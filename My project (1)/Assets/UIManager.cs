@@ -1,36 +1,16 @@
 using UnityEngine;
-using UnityEngine.UI;
-using System.Collections;
 using TMPro;
+using System.Collections;
 
 public class UIManager : MonoBehaviour
 {
+    public TMP_Text countdownText;
+    public TMP_Text lapText;
+    public TMP_Text winText;
 
-public TMP_Text countdownText;
-public TMP_Text lapText;
-public TMP_Text winText;
     void Start()
     {
         winText.gameObject.SetActive(false);
-        StartCoroutine(Countdown());
-    }
-
-    IEnumerator Countdown()
-    {
-        countdownText.text = "3";
-        yield return new WaitForSeconds(1);
-
-        countdownText.text = "2";
-        yield return new WaitForSeconds(1);
-
-        countdownText.text = "1";
-        yield return new WaitForSeconds(1);
-
-        countdownText.text = "GO!";
-        GameManager.Instance.raceStarted = true;
-
-        yield return new WaitForSeconds(1);
-        countdownText.gameObject.SetActive(false);
     }
 
     public void UpdateLap(int lap, int totalLaps)
@@ -43,4 +23,26 @@ public TMP_Text winText;
         winText.gameObject.SetActive(true);
         winText.text = player + " WINS!";
     }
+
+    void OnEnable()
+{
+    GameManager.OnRaceStart += HandleRaceStart;
+}
+
+void OnDisable()
+{
+    GameManager.OnRaceStart -= HandleRaceStart;
+}
+
+void HandleRaceStart()
+{
+    StartCoroutine(ShowGO());
+}
+
+IEnumerator ShowGO()
+{
+    countdownText.text = "GO!";
+    yield return new WaitForSeconds(1);
+    countdownText.gameObject.SetActive(false);
+}
 }

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using Unity.Netcode;
 
@@ -11,13 +10,13 @@ public class LapSystem : NetworkBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!IsOwner) return;
+        if (!IsServer) return; // ✅ server handles all logic
 
         // CHECKPOINT
         if (other.CompareTag("Checkpoint"))
         {
             checkpointCount++;
-            Debug.Log("Checkpoint hit: " + checkpointCount);
+            Debug.Log($"Checkpoint: {checkpointCount}");
         }
 
         // FINISH LINE
@@ -28,10 +27,11 @@ public class LapSystem : NetworkBehaviour
                 checkpointCount = 0;
                 currentLap++;
 
-                Debug.Log("Lap: " + currentLap);
+                Debug.Log($"Lap: {currentLap}");
 
-                if (GameManager.Instance != null &&
-                    currentLap >= GameManager.Instance.totalLaps)
+                if (GameManager.Instance == null) return;
+
+                if (currentLap >= GameManager.Instance.totalLaps)
                 {
                     GameManager.Instance.PlayerFinished(OwnerClientId.ToString());
                 }
